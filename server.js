@@ -902,17 +902,19 @@ app.post("/api/prime/purchase", async (req, res) => {
       p_package_id: packageId
     });
 
-    if (error) {
-      console.error("Prime purchase RPC:", error.message);
-      const message = /insufficient/i.test(error.message)
-        ? "Insufficient wallet balance."
-        : /not found|inactive/i.test(error.message)
-          ? "This package is unavailable."
-          : "Could not purchase this package.";
+   if (error) {
+  console.error("Prime purchase RPC:", error.message);
 
-      return res.status(400).json({ success: false, message });
-    }
+  const message = /already purchased|duplicate key|already bought/i.test(error.message)
+    ? "You have already purchased this package. Each package can only be purchased once."
+    : /insufficient/i.test(error.message)
+      ? "Insufficient wallet balance."
+      : /not found|inactive/i.test(error.message)
+        ? "This package is unavailable."
+        : "Could not purchase this package.";
 
+  return res.status(400).json({ success: false, message });
+}
     const { data: wallet, error: walletError } = await supabase
       .from("wallets")
       .select("balance,total_earnings")
