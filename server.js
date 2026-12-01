@@ -1353,6 +1353,7 @@ let bot = null;
 if (BOT_TOKEN) {
   bot = new Telegraf(BOT_TOKEN);
 
+  // USER BOT START + REFERRAL
   bot.start(async (ctx) => {
     try {
       const match = String(ctx.startPayload || "")
@@ -1378,10 +1379,7 @@ if (BOT_TOKEN) {
 
           if (referrerError) throw referrerError;
 
-          if (
-            referrer &&
-            Number(referrer.telegram_id) !== Number(newUserId)
-          ) {
+          if (referrer && Number(referrer.telegram_id) !== Number(newUserId)) {
             const { error } = await supabase
               .from("referral_attributions")
               .upsert(
@@ -1415,70 +1413,217 @@ if (BOT_TOKEN) {
     });
   });
 
-  bot.command("pending", async (ctx) => {
+  // ADMIN SECURITY
+  async function checkBotAdmin(ctx) {
+    if (!supabase) {
+      await ctx.reply("Database is not configured.");
+      return false;
+    }
+
+    if (!(await isAdmin(ctx.from.id))) {
+      await ctx.reply("⛔ You are not authorized.");
+      return false;
+    }
+
+    return true;
+  }
+
+  // ADMIN MENU
+  bot.command("admin", async (ctx) => {
+    if (!(await checkBotAdmin(ctx))) return;
+
+    return ctx.reply(
+      "🛡️ ESY EARN BD ADMIN PANEL\n\nChoose an option:",
+      Markup.inlineKeyboard([
+        [Markup.button.callback("📊 Dashboard", "admin_dashboard")],
+        [
+          Markup.button.callback("📥 Deposits", "admin_deposits"),
+          Markup.button.callback("📤 Withdrawals", "admin_withdrawals")
+        ],
+        [Markup.button.callback("💎 Prime Packages", "admin_packages")]
+      ])
+    );
+  });
+
+  // DASHBOARD
+  bot.action("admin_dashboard", async (ctx) => {
     try {
-      if (!supabase) return ctx.reply("Database is not configured.");
-
-      const adminId = ctx.from.id;
-
-      if (!(await isAdmin(adminId))) {
-        return ctx.reply("⛔ You are not authorized.");
+      if (!(await checkBotAdmin(ctx))) {
+        return ctx.answerCbQuery();
       }
+
+      const [users, wallets, deposits, withdrawals] = await Promise.all([
+        supabase.from("profiles").select("*", { count: "exact", head: true }),
+        supabase.from("wallets").select("balance"),
+        supabase.from("transactions").select("*", { count: "exact", head: true })
+          .eq("transaction_type", "deposit").eq("status", "pending"),
+        supabase.from("transactions").select("*", { count: "exact", head: true })
+          .eq("transaction_type", "withdraw").eq("status", "pending")
+      ]);
+
+      if (users.error) throw users.error;
+      if (wallets.error) throw wallets.error;
+      if (deposits.error) throw deposits.error;
+      if (withdrawals.error) throw withdrawals.error;
+
+      const totalBalance = (wallets.data || []).reduce(
+        (sum, item) => sum + Number(item.balance || 0), 0
+      );
+
+      await ctx.answerCbQuery();
+
+      return ctx.reply(
+        "📊 ESY EARN BD DASHBOARD\n\n" +
+        `👥 Total Users: ${users.count || 0}\n` +
+        `💰 Total Wallet Balance: ৳${totalBalance.toFixed(2)}\n` +
+        `📥 Pending Deposits: ${deposits.count || 0}\n` +
+        `📤 Pending Withdrawals: ${withdrawals.count || 0}`
+      );
+    } catch (error) {
+      console.error("Admin dashboard:", error.message);
+      return ctx.reply("Could not load dashboard.");
+    }
+  });
+
+  // PENDING DEPOSITS
+  async function showPendingDeposits(ctx) {
+    const { data, error } = await supabase
+      .from("transactions")
+      .select("id,user_id,amount,payment_method,account_number,reference_id,created_at")
+      .eq("transaction_type", "deposit")
+      .eq("status", "pending")
+      .order("created_at", { ascending: true })
+      .limit(10);
+
+    if (error) throw error;
+
+    if (!data?.length) return ctx.reply("✅ No pending deposits found.");
+
+    await ctx.reply(`📥 Pending Deposits: ${data.length}`);
+
+    for (const d of data) {
+      await ctx.reply(
+        `💰 DEPOSIT REQUEST\n\n` +
+        `👤 User ID: ${d.user_id}\n` +
+        `💵 Amount: ৳${d.amount}\n` +
+        `🏦 Method: ${d.payment_method}\n` +
+        `📱 Account: ${d.account_number}\n` +
+        `🧾 Reference: ${d.reference_id}\n` +
+        `🆔 Transaction: ${d.id}`,
+        Markup.inlineKeyboard([[
+          Markup.button.callback("✅ Approve", `dep_approve:${d.id}`),
+          Markup.button.callback("❌ Reject", `dep_reject:${d.id}`)
+        ]])
+      );
+    }
+  }
+
+  bot.action("admin_deposits", async (ctx) => {
+    try {
+      if (!(await checkBotAdmin(ctx))) return ctx.answerCbQuery();
+      await ctx.answerCbQuery();
+      await showPendingDeposits(ctx);
+    } catch (error) {
+      console.error("Admin deposits:", error.message);
+      ctx.reply("Could not load deposits.");
+    }
+  });
+
+  // PENDING WITHDRAWALS - VIEW ONLY
+  bot.action("admin_withdrawals", async (ctx) => {
+    try {
+      if (!(await checkBotAdmin(ctx))) return ctx.answerCbQuery();
 
       const { data, error } = await supabase
         .from("transactions")
-        .select("id,user_id,amount,payment_method,account_number,reference_id,created_at")
-        .eq("transaction_type", "deposit")
+        .select("id,user_id,amount,payment_method,account_number,created_at")
+        .eq("transaction_type", "withdraw")
         .eq("status", "pending")
         .order("created_at", { ascending: true })
         .limit(10);
 
       if (error) throw error;
 
-      if (!data?.length) {
-        return ctx.reply("✅ No pending deposits found.");
-      }
+      await ctx.answerCbQuery();
 
-      await ctx.reply(`📥 Pending Deposits: ${data.length}`);
+      if (!data?.length) return ctx.reply("✅ No pending withdrawals found.");
 
-      for (const d of data) {
+      await ctx.reply(`📤 Pending Withdrawals: ${data.length}`);
+
+      for (const item of data) {
         await ctx.reply(
-          `💰 NEW DEPOSIT REQUEST\n\n` +
-          `👤 User ID: ${d.user_id}\n` +
-          `💵 Amount: ৳${d.amount}\n` +
-          `🏦 Method: ${d.payment_method}\n` +
-          `📱 Account: ${d.account_number}\n` +
-          `🧾 Reference: ${d.reference_id}\n` +
-          `🕒 Date: ${d.created_at}\n` +
-          `🆔 Transaction: ${d.id}`,
-          Markup.inlineKeyboard([[
-            Markup.button.callback("✅ Approve", `dep_approve:${d.id}`),
-            Markup.button.callback("❌ Reject", `dep_reject:${d.id}`)
-          ]])
+          `📤 WITHDRAW REQUEST\n\n` +
+          `👤 User ID: ${item.user_id}\n` +
+          `💵 Amount: ৳${item.amount}\n` +
+          `🏦 Method: ${item.payment_method}\n` +
+          `📱 Account: ${item.account_number}\n` +
+          `🆔 Transaction: ${item.id}`
         );
       }
+    } catch (error) {
+      console.error("Admin withdrawals:", error.message);
+      ctx.reply("Could not load withdrawals.");
+    }
+  });
+
+  // PRIME PACKAGE LIST
+  bot.action("admin_packages", async (ctx) => {
+    try {
+      if (!(await checkBotAdmin(ctx))) return ctx.answerCbQuery();
+
+      const { data, error } = await supabase
+        .from("prime_packages")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(20);
+
+      if (error) throw error;
+
+      await ctx.answerCbQuery();
+
+      if (!data?.length) return ctx.reply("No Prime packages found.");
+
+      let message = "💎 PRIME PACKAGES\n\n";
+
+      for (const p of data) {
+        message +=
+          `📦 ${p.name}\n` +
+          `💰 Price: ৳${p.price}\n` +
+          `🎁 Daily Reward: ৳${p.daily_reward}\n` +
+          `📌 Status: ${p.is_active ? "Active" : "Inactive"}\n\n`;
+      }
+
+      return ctx.reply(message);
+    } catch (error) {
+      console.error("Admin packages:", error.message);
+      return ctx.reply("Could not load Prime packages.");
+    }
+  });
+
+  // OLD PENDING COMMAND
+  bot.command("pending", async (ctx) => {
+    try {
+      if (!(await checkBotAdmin(ctx))) return;
+      await showPendingDeposits(ctx);
     } catch (error) {
       console.error("Pending command:", error.message);
       ctx.reply("Could not load pending deposits.");
     }
   });
 
+  // DEPOSIT APPROVE / REJECT
   for (const action of ["approve", "reject"]) {
     bot.action(
       new RegExp(`^dep_${action}:([0-9a-f-]{36})$`, "i"),
       async (ctx) => {
         try {
-          const adminId = ctx.from.id;
-
-          if (!(await isAdmin(adminId))) {
-            return ctx.answerCbQuery("Unauthorized", {
-              show_alert: true
-            });
+          if (!(await isAdmin(ctx.from.id))) {
+            return ctx.answerCbQuery("Unauthorized", { show_alert: true });
           }
 
           const { data, error } = await supabase.rpc("review_deposit", {
             p_transaction_id: ctx.match[1],
-            p_admin_id: adminId,
+            p_admin_id: ctx.from.id,
             p_action: action
           });
 
@@ -1489,20 +1634,18 @@ if (BOT_TOKEN) {
           }
 
           await ctx.answerCbQuery(
-            action === "approve" ? "Deposit approved!" : "Deposit rejected!"
+            action === "approve" ? "Approved!" : "Rejected!"
           );
 
-          await ctx.editMessageText(
+          return ctx.editMessageText(
             ctx.callbackQuery.message.text +
-            (
-              action === "approve"
-                ? `\n\n✅ APPROVED\n💵 Added: ৳${data.amount}`
-                : "\n\n❌ REJECTED"
-            )
+            (action === "approve"
+              ? `\n\n✅ APPROVED — ৳${data.amount}`
+              : "\n\n❌ REJECTED")
           );
         } catch (error) {
           console.error("Deposit action:", error.message);
-          ctx.answerCbQuery("Something went wrong.", {
+          return ctx.answerCbQuery("Something went wrong.", {
             show_alert: true
           });
         }
