@@ -6,177 +6,897 @@
 <meta name="theme-color" content="#061b15">
 <title>ESY EARN BD | Admin</title>
 <style>
-:root{--bg:#061b15;--panel:#102b21;--panel2:#0b241b;--line:#245a43;--green:#15965d;--mint:#36c783;--text:#eafff4;--muted:#9bbbab;--red:#e05c5c}
-*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:linear-gradient(145deg,#061b15,#0b3528,#061b15);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
-button,input,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:12px 16px;background:var(--green);color:white;font-weight:700}button:disabled{opacity:.55;cursor:wait}
-.wrap{width:min(1120px,100%);margin:auto;padding:22px}.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}.login{width:100%;max-width:390px;padding:32px 25px;border:1px solid var(--line);border-radius:20px;background:var(--panel);box-shadow:0 20px 60px #0008}
-.logo{width:58px;height:58px;display:grid;place-items:center;margin:0 auto 18px;border-radius:17px;background:#176b48;font-size:25px;font-weight:bold}h1{text-align:center;font-size:23px;margin:0 0 8px}.sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 28px}
-label{display:block;margin:12px 0 8px;font-size:13px}input,textarea{width:100%;padding:14px;color:white;background:#091e17;border:1px solid #315c49;border-radius:10px;outline:none}textarea{min-height:78px;resize:vertical}input:focus,textarea:focus{border-color:var(--mint)}
-.login button{width:100%;margin-top:18px}.note{text-align:center;color:#779888;font-size:11px;margin-top:22px}.error{color:#ff9999;font-size:13px;min-height:18px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}header h2{margin:0;font-size:21px}header small{color:var(--muted)}.top-actions{display:flex;gap:8px}
-h3{margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.card,.section{background:linear-gradient(145deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:16px;padding:18px}
-.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:10px}.section{margin-top:18px;overflow:hidden}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #254536;font-size:13px}th{color:var(--muted);font-weight:600}.muted{color:var(--muted)}.actions{display:flex;gap:7px}.approve{background:#168957}.reject{background:#9f3434}.secondary{background:#244b3a}.empty{color:var(--muted);padding:18px 0}.status{font-size:12px;color:var(--mint)}
-.payment-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.payment-card{background:#091e17;border:1px solid #315c49;border-radius:13px;padding:15px}.payment-card h4{margin:0 0 12px;color:var(--mint)}.toggle{display:flex;align-items:center;gap:9px;margin:12px 0}.toggle input{width:auto;accent-color:var(--mint)}.save-row{display:flex;justify-content:flex-end;margin-top:14px}.help{font-size:12px;color:var(--muted);line-height:1.5}.payment-message{min-height:18px;color:var(--mint);font-size:13px;margin-top:10px}
-@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.payment-grid{grid-template-columns:1fr}.wrap{padding:14px}.card,.section{padding:14px}header h2{font-size:18px}}
-@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.stat strong{font-size:21px}}
+:root{
+ --bg:#061b15;--panel:#102b21;--panel2:#0b241b;
+ --line:#245a43;--green:#15965d;--mint:#36c783;
+ --gold:#e8bd62;--text:#eafff4;--muted:#9bbbab;
+ --red:#e05c5c;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+ margin:0;background:linear-gradient(145deg,#061b15,#0b3528,#061b15);
+ color:var(--text);font-family:Arial,sans-serif;min-height:100vh
+}
+button,input,textarea{font:inherit}
+button{
+ cursor:pointer;border:0;border-radius:10px;padding:12px 16px;
+ background:var(--green);color:white;font-weight:700;
+ transition:.2s
+}
+button:hover{filter:brightness(1.15);transform:translateY(-1px)}
+button:disabled{opacity:.55;cursor:wait;transform:none}
+.wrap{width:min(1120px,100%);margin:auto;padding:22px}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login{
+ width:100%;max-width:390px;padding:32px 25px;
+ border:1px solid var(--line);border-radius:20px;
+ background:var(--panel);box-shadow:0 20px 60px #0008
+}
+.logo{
+ width:58px;height:58px;display:grid;place-items:center;
+ margin:0 auto 18px;border-radius:17px;background:#176b48;
+ font-size:25px;font-weight:bold
+}
+h1{text-align:center;font-size:23px;margin:0 0 8px}
+.sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 28px}
+label{display:block;margin:12px 0 8px;font-size:13px}
+input,textarea{
+ width:100%;padding:13px;color:white;background:#091e17;
+ border:1px solid #315c49;border-radius:10px;outline:none
+}
+textarea{min-height:75px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--mint)}
+.login button{width:100%;margin-top:18px}
+.note{text-align:center;color:#779888;font-size:11px;margin-top:22px}
+.error{color:#ff9999;font-size:13px;min-height:18px}
+header{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:12px;margin-bottom:24px
+}
+header h2{margin:0;font-size:21px}
+header small{color:var(--muted)}
+.top-actions{display:flex;gap:8px}
+h3{margin:0 0 14px}
+.grid{
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px
+}
+.card,.section{
+ background:linear-gradient(145deg,var(--panel),var(--panel2));
+ border:1px solid var(--line);border-radius:16px;padding:18px
+}
+.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:25px;margin-top:10px}
+.section{margin-top:18px;overflow:hidden}
+.section-head{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;flex-wrap:wrap
+}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{
+ text-align:left;padding:12px 10px;border-bottom:1px solid #254536;
+ font-size:13px
+}
+th{color:var(--muted);font-weight:600}
+.muted{color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.approve{background:#168957}
+.reject{background:#9f3434}
+.secondary{background:#244b3a}
+.empty{color:var(--muted);padding:18px 0}
+.status{font-size:12px;color:var(--mint)}
+.payment-grid{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px
+}
+.payment-card{
+ background:#091e17;border:1px solid #315c49;
+ border-radius:13px;padding:15px
+}
+.payment-card h4{margin:0 0 12px;color:var(--mint)}
+.toggle{display:flex;align-items:center;gap:9px;margin:12px 0}
+.toggle input{width:auto;accent-color:var(--mint)}
+.save-row{display:flex;justify-content:flex-end;margin-top:14px}
+.help{font-size:12px;color:var(--muted);line-height:1.6}
+.message{min-height:18px;color:var(--mint);font-size:13px;margin-top:10px}
+.prime-form{
+ display:grid;grid-template-columns:1fr 1fr;gap:12px;
+ background:#091e17;border:1px solid #315c49;
+ border-radius:14px;padding:16px;margin-top:15px
+}
+.prime-form .full{grid-column:1/-1}
+.prime-form-actions{
+ display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap
+}
+.prime-list{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:13px;margin-top:18px
+}
+.prime-card{
+ position:relative;overflow:hidden;
+ background:linear-gradient(145deg,#163d2d,#0b241b);
+ border:1px solid #826c3d;border-radius:15px;padding:17px;
+ box-shadow:0 8px 24px #0003;transition:.2s
+}
+.prime-card:hover{transform:translateY(-3px);border-color:var(--gold)}
+.prime-card h4{margin:0 0 12px;font-size:17px;color:#ffe2a1}
+.prime-details{
+ display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px
+}
+.prime-detail{
+ background:#071a13;border:1px solid #294b39;
+ padding:10px;border-radius:10px
+}
+.prime-detail small{display:block;color:var(--muted);font-size:11px}
+.prime-detail strong{display:block;margin-top:5px;color:white}
+.prime-badge{
+ display:inline-block;padding:5px 9px;border-radius:20px;
+ font-size:11px;background:#164c35;color:#8ff0b8;margin-bottom:12px
+}
+.prime-badge.off{background:#512727;color:#ffb1b1}
+.prime-card-actions{display:flex;gap:8px;flex-wrap:wrap}
+.gold-btn{background:#9b762e;color:#fff3d4}
+.outline-btn{background:#244b3a}
+.form-title{color:var(--gold);margin:0 0 3px}
+@media(max-width:900px){
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .payment-grid,.prime-list{grid-template-columns:1fr}
+ .wrap{padding:14px}
+ .card,.section{padding:14px}
+ header h2{font-size:18px}
+ .prime-form{grid-template-columns:1fr}
+ .prime-form .full{grid-column:auto}
+}
+@media(max-width:390px){
+ .grid{grid-template-columns:1fr 1fr}
+ .stat strong{font-size:21px}
+}
 </style>
 </head>
 <body>
+
 <div id="loginView" class="login-wrap">
-  <main class="login">
-    <div class="logo">E</div><h1>ESY EARN BD</h1><p class="sub">ADMIN CONTROL PANEL</p>
-    <form id="loginForm">
-      <label for="password">Master Password</label>
-      <input id="password" type="password" autocomplete="current-password" placeholder="Enter admin password" required>
-      <button id="loginBtn" type="submit">LOGIN</button>
-      <p id="loginError" class="error" role="alert"></p>
-    </form>
-    <p class="note">SECURE ADMIN ACCESS</p>
-  </main>
+ <main class="login">
+  <div class="logo">E</div>
+  <h1>ESY EARN BD</h1>
+  <p class="sub">ADMIN CONTROL PANEL</p>
+  <form id="loginForm">
+   <label for="password">Master Password</label>
+   <input id="password" type="password" autocomplete="current-password"
+    placeholder="Enter admin password" required>
+   <button id="loginBtn" type="submit">LOGIN</button>
+   <p id="loginError" class="error" role="alert"></p>
+  </form>
+  <p class="note">SECURE ADMIN ACCESS</p>
+ </main>
 </div>
+
 <div id="appView" class="wrap" hidden>
-  <header>
-    <div><h2>ESY EARN BD <span class="status">● ADMIN</span></h2><small>Platform control dashboard</small></div>
-    <div class="top-actions"><button class="secondary" id="refreshBtn">Refresh</button><button class="reject" id="logoutBtn">Logout</button></div>
-  </header>
-  <div class="grid">
-    <div class="card stat"><small>Total Users</small><strong id="totalUsers">—</strong></div>
-    <div class="card stat"><small>Total Wallet Balance</small><strong id="totalWallet">—</strong></div>
-    <div class="card stat"><small>Total Earnings</small><strong id="totalEarnings">—</strong></div>
-    <div class="card stat"><small>Pending Deposits</small><strong id="pendingCount">—</strong></div>
-    <div class="card stat"><small>Pending Withdrawals</small><strong id="pendingWithdrawCount">—</strong></div>
+ <header>
+  <div>
+   <h2>ESY EARN BD <span class="status">● ADMIN</span></h2>
+   <small>Platform control dashboard</small>
   </div>
-  <section class="section">
-    <div class="section-head"><h3>Payment Settings</h3><span class="muted">bKash / Nagad / Rocket</span></div>
-    <p class="help">এখানে পেমেন্ট গ্রহণের নম্বর ও নির্দেশনা সেট করো। Disabled করলে ব্যবহারকারীরা ওই পদ্ধতিতে Deposit করতে পারবে না।</p>
-    <div id="paymentSettings" class="payment-grid"><p class="muted">Loading payment settings...</p></div>
-    <div class="save-row"><button id="savePaymentsBtn">Save Payment Settings</button></div>
-    <p id="paymentMessage" class="payment-message" role="status"></p>
-  </section>
-  <section class="section">
-    <div class="section-head"><h3>Pending Deposit Requests</h3><span class="muted">Approve / Reject</span></div>
-    <div class="table-wrap"><table>
-      <thead><tr><th>User ID</th><th>Amount</th><th>Method</th><th>Sender Account</th><th>Reference</th><th>Action</th></tr></thead>
-      <tbody id="pendingRows"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody>
-    </table></div>
-  </section>
-  <section class="section">
-    <div class="section-head"><h3>Pending Withdraw Requests</h3><span class="muted">Send money first, then Approve</span></div>
-    <p class="help">Approve করার আগে ইউজারের দেওয়া bKash/Nagad/Rocket নম্বরে বাইরে থেকে টাকা পাঠিয়ে নাও। টাকা পাঠানো না হলে Approve করবে না। Reject করলে সংরক্ষিত টাকা ইউজারের Wallet-এ ফেরত যাবে।</p>
-    <div class="table-wrap"><table>
-      <thead><tr><th>User ID</th><th>Amount</th><th>Method</th><th>Receiving Account</th><th>Action</th></tr></thead>
-      <tbody id="pendingWithdrawRows"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody>
-    </table></div>
-  </section>
-  <section class="section">
-    <div class="section-head"><h3>Recent Deposits</h3></div>
-    <div class="table-wrap"><table><thead><tr><th>User ID</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody id="depositRows"></tbody></table></div>
-  </section>
-  <section class="section">
-    <div class="section-head"><h3>Recent Withdrawals</h3></div>
-    <div class="table-wrap"><table><thead><tr><th>User ID</th><th>Amount</th><th>Method</th><th>Receiving Account</th><th>Status</th><th>Date</th></tr></thead><tbody id="withdrawRows"></tbody></table></div>
-  </section>
-  <p id="appMessage" class="muted" role="status"></p>
+  <div class="top-actions">
+   <button class="secondary" id="refreshBtn">Refresh</button>
+   <button class="reject" id="logoutBtn">Logout</button>
+  </div>
+ </header>
+
+ <div class="grid">
+  <div class="card stat"><small>Total Users</small><strong id="totalUsers">—</strong></div>
+  <div class="card stat"><small>Total Wallet Balance</small><strong id="totalWallet">—</strong></div>
+  <div class="card stat"><small>Total Earnings</small><strong id="totalEarnings">—</strong></div>
+  <div class="card stat"><small>Pending Deposits</small><strong id="pendingCount">—</strong></div>
+  <div class="card stat"><small>Pending Withdrawals</small><strong id="pendingWithdrawCount">—</strong></div>
+ </div>
+
+ <!-- PAYMENT SETTINGS -->
+ <section class="section">
+  <div class="section-head">
+   <h3>Payment Settings</h3>
+   <span class="muted">bKash / Nagad / Rocket</span>
+  </div>
+  <p class="help">
+   এখানে পেমেন্ট গ্রহণের নম্বর ও নির্দেশনা সেট করো।
+   Disabled করলে ব্যবহারকারীরা ওই পদ্ধতিতে Deposit করতে পারবে না।
+  </p>
+  <div id="paymentSettings" class="payment-grid">
+   <p class="muted">Loading payment settings...</p>
+  </div>
+  <div class="save-row">
+   <button id="savePaymentsBtn">Save Payment Settings</button>
+  </div>
+  <p id="paymentMessage" class="message" role="status"></p>
+ </section>
+
+ <!-- PRIME PACKAGE MANAGEMENT -->
+ <section class="section" id="primeSection">
+  <div class="section-head">
+   <h3>👑 Prime Job Package Management</h3>
+   <span class="status">30 DAYS SYSTEM</span>
+  </div>
+  <p class="help">
+   এখানে Unlimited Prime Package তৈরি করতে পারবে।
+   প্রতিটি প্যাকেজের Price এবং Daily Reward তুমি নিজে সেট করবে।
+   একজন User Wallet Balance দিয়ে Package কিনতে পারবে।
+   প্রতিটি Purchase ৩০ দিন Active থাকবে।
+   Reward পরিবর্তন করলে আগের কেনা Package-এর Reward পরিবর্তন হবে না;
+   নতুন Purchase-এ নতুন Reward প্রযোজ্য হবে।
+  </p>
+
+  <div class="prime-form">
+   <div class="full">
+    <h4 class="form-title" id="primeFormTitle">➕ Create New Prime Package</h4>
+    <p class="help" id="primeFormHint">নতুন প্যাকেজের তথ্য দাও।</p>
+   </div>
+
+   <div>
+    <label for="primeName">Package Name</label>
+    <input id="primeName" maxlength="80" placeholder="Example: Prime 50">
+   </div>
+
+   <div>
+    <label for="primePrice">Package Price (৳)</label>
+    <input id="primePrice" type="number" min="0.01" step="0.01"
+     placeholder="Example: 50">
+   </div>
+
+   <div>
+    <label for="primeReward">Daily Reward (৳)</label>
+    <input id="primeReward" type="number" min="0.01" step="0.01"
+     placeholder="Example: 5">
+   </div>
+
+   <div>
+    <label for="primeActive">Package Status</label>
+    <select id="primeActive" style="width:100%;padding:13px;background:#091e17;color:white;border:1px solid #315c49;border-radius:10px">
+     <option value="true">Active</option>
+     <option value="false">Inactive</option>
+    </select>
+   </div>
+
+   <div class="full prime-form-actions">
+    <button class="secondary" id="cancelPrimeEdit" type="button" hidden>Cancel Edit</button>
+    <button class="gold-btn" id="savePrimeBtn" type="button">Create Package</button>
+   </div>
+   <p class="message full" id="primeFormMessage"></p>
+  </div>
+
+  <div class="section-head" style="margin-top:22px">
+   <h3>📦 All Prime Packages</h3>
+   <button class="secondary" id="refreshPrimeBtn">Refresh Packages</button>
+  </div>
+
+  <div id="primePackages" class="prime-list">
+   <p class="muted">Loading Prime Packages...</p>
+  </div>
+  <p id="primeListMessage" class="message"></p>
+ </section>
+
+ <!-- DEPOSIT REQUESTS -->
+ <section class="section">
+  <div class="section-head">
+   <h3>Pending Deposit Requests</h3>
+   <span class="muted">Approve / Reject</span>
+  </div>
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>User ID</th><th>Amount</th><th>Method</th>
+      <th>Sender Account</th><th>Reference</th><th>Action</th>
+     </tr>
+    </thead>
+    <tbody id="pendingRows">
+     <tr><td colspan="6" class="empty">Loading...</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </section>
+
+ <!-- WITHDRAW REQUESTS -->
+ <section class="section">
+  <div class="section-head">
+   <h3>Pending Withdraw Requests</h3>
+   <span class="muted">Send money first, then Approve</span>
+  </div>
+  <p class="help">
+   Approve করার আগে ইউজারের দেওয়া bKash/Nagad/Rocket নম্বরে বাইরে থেকে টাকা পাঠিয়ে নাও।
+   টাকা পাঠানো না হলে Approve করবে না।
+   Reject করলে সংরক্ষিত টাকা ইউজারের Wallet-এ ফেরত যাবে।
+  </p>
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>User ID</th><th>Amount</th><th>Method</th>
+      <th>Receiving Account</th><th>Action</th>
+     </tr>
+    </thead>
+    <tbody id="pendingWithdrawRows">
+     <tr><td colspan="5" class="empty">Loading...</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </section>
+
+ <!-- RECENT DEPOSITS -->
+ <section class="section">
+  <div class="section-head"><h3>Recent Deposits</h3></div>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>User ID</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+    <tbody id="depositRows"></tbody>
+   </table>
+  </div>
+ </section>
+
+ <!-- RECENT WITHDRAWALS -->
+ <section class="section">
+  <div class="section-head"><h3>Recent Withdrawals</h3></div>
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr><th>User ID</th><th>Amount</th><th>Method</th><th>Receiving Account</th><th>Status</th><th>Date</th></tr>
+    </thead>
+    <tbody id="withdrawRows"></tbody>
+   </table>
+  </div>
+ </section>
+
+ <p id="appMessage" class="muted" role="status"></p>
 </div>
+
 <script>
 const API="https://esy-earn-bd.onrender.com";
-const loginView=document.getElementById("loginView"),appView=document.getElementById("appView");
-const money=n=>"৳"+Number(n||0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
+
+const loginView=document.getElementById("loginView");
+const appView=document.getElementById("appView");
+
+const money=n=>"৳"+Number(n||0).toLocaleString("en-BD",{
+ minimumFractionDigits:2,maximumFractionDigits:2
+});
+
 const dateText=v=>v?new Date(v).toLocaleString():"—";
+
 let token=sessionStorage.getItem("esy_admin_token")||"";
-function showApp(v){loginView.hidden=v;appView.hidden=!v}
+let editingPrimeId=null;
+
+function showApp(v){
+ loginView.hidden=v;
+ appView.hidden=!v;
+}
+
 async function api(path,options={}){
- const response=await fetch(API+path,{...options,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(options.headers||{})}});
- const result=await response.json().catch(()=>({success:false,message:"Invalid server response"}));
- if(response.status===401){token="";sessionStorage.removeItem("esy_admin_token");showApp(false)}
- if(!response.ok||!result.success)throw new Error(result.message||"Request failed");
+ const response=await fetch(API+path,{
+  ...options,
+  headers:{
+   "Content-Type":"application/json",
+   ...(token?{Authorization:"Bearer "+token}:{}),
+   ...(options.headers||{})
+  }
+ });
+
+ const result=await response.json().catch(()=>({
+  success:false,message:"Invalid server response"
+ }));
+
+ if(response.status===401){
+  token="";
+  sessionStorage.removeItem("esy_admin_token");
+  showApp(false);
+ }
+
+ if(!response.ok||!result.success){
+  throw new Error(result.message||"Request failed");
+ }
+
  return result;
 }
+
+function escapeHtml(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+// LOGIN
 document.getElementById("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();const btn=document.getElementById("loginBtn"),error=document.getElementById("loginError");
- btn.disabled=true;btn.textContent="Checking...";error.textContent="";
- try{const r=await api("/api/admin/login",{method:"POST",body:JSON.stringify({password:document.getElementById("password").value})});
- token=r.token;sessionStorage.setItem("esy_admin_token",token);document.getElementById("password").value="";
- showApp(true);await Promise.all([loadDashboard(),loadPaymentSettings()]);
- }catch(err){error.textContent=err.message}finally{btn.disabled=false;btn.textContent="LOGIN"}
+ e.preventDefault();
+
+ const btn=document.getElementById("loginBtn");
+ const error=document.getElementById("loginError");
+
+ btn.disabled=true;
+ btn.textContent="Checking...";
+ error.textContent="";
+
+ try{
+  const r=await api("/api/admin/login",{
+   method:"POST",
+   body:JSON.stringify({
+    password:document.getElementById("password").value
+   })
+  });
+
+  token=r.token;
+  sessionStorage.setItem("esy_admin_token",token);
+  document.getElementById("password").value="";
+
+  showApp(true);
+
+  await Promise.all([
+   loadDashboard(),
+   loadPaymentSettings(),
+   loadPrimePackages()
+  ]);
+
+ }catch(err){
+  error.textContent=err.message;
+ }finally{
+  btn.disabled=false;
+  btn.textContent="LOGIN";
+ }
 });
-function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+// TABLE ROWS
 function rows(items,type){
- if(!items||!items.length)return `<tr><td colspan="${type==="pending"?6:type==="withdraw"?6:4}" class="empty">No records found.</td></tr>`;
+ if(!items||!items.length){
+  const count=type==="pending"?6:type==="pendingWithdraw"?5:type==="withdraw"?6:4;
+  return `<tr><td colspan="${count}" class="empty">No records found.</td></tr>`;
+ }
+
  return items.map(x=>{
-  if(type==="pending") return `<tr><td>${x.user_id??"—"}</td><td>${money(x.amount)}</td><td>${escapeHtml(x.payment_method||"—")}</td><td>${escapeHtml(x.account_number||"—")}</td><td>${escapeHtml(x.reference_id||"—")}</td><td><div class="actions"><button class="approve" data-id="${escapeHtml(x.id)}" data-action="approve">Approve</button><button class="reject" data-id="${escapeHtml(x.id)}" data-action="reject">Reject</button></div></td></tr>`;
-  if(type==="pendingWithdraw") return `<tr><td>${x.user_id??"—"}</td><td>${money(x.amount)}</td><td>${escapeHtml(x.payment_method||"—")}</td><td>${escapeHtml(x.account_number||"—")}</td><td><div class="actions"><button class="approve" data-id="${escapeHtml(x.id)}" data-action="approve">Approve</button><button class="reject" data-id="${escapeHtml(x.id)}" data-action="reject">Reject</button></div></td></tr>`;
-  if(type==="withdraw") return `<tr><td>${x.user_id??"—"}</td><td>${money(x.amount)}</td><td>${escapeHtml(x.payment_method||"—")}</td><td>${escapeHtml(x.account_number||"—")}</td><td>${escapeHtml(x.status||"—")}</td><td>${dateText(x.created_at)}</td></tr>`;
-  return `<tr><td>${x.user_id??"—"}</td><td>${money(x.amount)}</td><td>${escapeHtml(x.status||"—")}</td><td>${dateText(x.created_at)}</td></tr>`;
+  if(type==="pending"){
+   return `<tr>
+    <td>${escapeHtml(x.user_id??"—")}</td>
+    <td>${money(x.amount)}</td>
+    <td>${escapeHtml(x.payment_method||"—")}</td>
+    <td>${escapeHtml(x.account_number||"—")}</td>
+    <td>${escapeHtml(x.reference_id||"—")}</td>
+    <td><div class="actions">
+     <button class="approve" data-id="${escapeHtml(x.id)}" data-action="approve">Approve</button>
+     <button class="reject" data-id="${escapeHtml(x.id)}" data-action="reject">Reject</button>
+    </div></td>
+   </tr>`;
+  }
+
+  if(type==="pendingWithdraw"){
+   return `<tr>
+    <td>${escapeHtml(x.user_id??"—")}</td>
+    <td>${money(x.amount)}</td>
+    <td>${escapeHtml(x.payment_method||"—")}</td>
+    <td>${escapeHtml(x.account_number||"—")}</td>
+    <td><div class="actions">
+     <button class="approve" data-id="${escapeHtml(x.id)}" data-action="approve">Approve</button>
+     <button class="reject" data-id="${escapeHtml(x.id)}" data-action="reject">Reject</button>
+    </div></td>
+   </tr>`;
+  }
+
+  if(type==="withdraw"){
+   return `<tr>
+    <td>${escapeHtml(x.user_id??"—")}</td>
+    <td>${money(x.amount)}</td>
+    <td>${escapeHtml(x.payment_method||"—")}</td>
+    <td>${escapeHtml(x.account_number||"—")}</td>
+    <td>${escapeHtml(x.status||"—")}</td>
+    <td>${dateText(x.created_at)}</td>
+   </tr>`;
+  }
+
+  return `<tr>
+   <td>${escapeHtml(x.user_id??"—")}</td>
+   <td>${money(x.amount)}</td>
+   <td>${escapeHtml(x.status||"—")}</td>
+   <td>${dateText(x.created_at)}</td>
+  </tr>`;
  }).join("");
 }
+
+// DASHBOARD
 async function loadDashboard(){
- const m=document.getElementById("appMessage");m.textContent="Loading dashboard...";
- try{const d=await api("/api/admin/dashboard");
- document.getElementById("totalUsers").textContent=Number(d.stats.totalUsers||0).toLocaleString();
- document.getElementById("totalWallet").textContent=money(d.stats.totalWallet);
- document.getElementById("totalEarnings").textContent=money(d.stats.totalEarnings);
- document.getElementById("pendingCount").textContent=d.stats.pendingDeposits;
- document.getElementById("pendingWithdrawCount").textContent=d.stats.pendingWithdrawals ?? (d.pendingWithdrawals||[]).length;
- document.getElementById("pendingRows").innerHTML=rows(d.pendingDeposits,"pending");
- document.getElementById("pendingWithdrawRows").innerHTML=rows(d.pendingWithdrawals,"pendingWithdraw");
- document.getElementById("depositRows").innerHTML=rows(d.recentDeposits,"history");
- document.getElementById("withdrawRows").innerHTML=rows(d.recentWithdrawals,"withdraw");
- m.textContent=d.stats.walletsLoaded>=10000?"Note: wallet totals are based on the first 10,000 wallet records.":"Dashboard updated.";
- }catch(err){m.textContent=err.message}
+ const m=document.getElementById("appMessage");
+ m.textContent="Loading dashboard...";
+
+ try{
+  const d=await api("/api/admin/dashboard");
+
+  document.getElementById("totalUsers").textContent=
+   Number(d.stats.totalUsers||0).toLocaleString();
+
+  document.getElementById("totalWallet").textContent=
+   money(d.stats.totalWallet);
+
+  document.getElementById("totalEarnings").textContent=
+   money(d.stats.totalEarnings);
+
+  document.getElementById("pendingCount").textContent=
+   d.stats.pendingDeposits;
+
+  document.getElementById("pendingWithdrawCount").textContent=
+   d.stats.pendingWithdrawals??(d.pendingWithdrawals||[]).length;
+
+  document.getElementById("pendingRows").innerHTML=
+   rows(d.pendingDeposits,"pending");
+
+  document.getElementById("pendingWithdrawRows").innerHTML=
+   rows(d.pendingWithdrawals,"pendingWithdraw");
+
+  document.getElementById("depositRows").innerHTML=
+   rows(d.recentDeposits,"history");
+
+  document.getElementById("withdrawRows").innerHTML=
+   rows(d.recentWithdrawals,"withdraw");
+
+  m.textContent=d.stats.walletsLoaded>=10000
+   ?"Note: wallet totals are based on the first 10,000 wallet records."
+   :"Dashboard updated.";
+
+ }catch(err){
+  m.textContent=err.message;
+ }
 }
-const methods=["bKash","Nagad","Rocket"];
+
+// PAYMENT SETTINGS
 async function loadPaymentSettings(){
- const holder=document.getElementById("paymentSettings");holder.innerHTML='<p class="muted">Loading...</p>';
- try{const d=await api("/api/admin/payment-settings");
- holder.innerHTML=d.methods.map(x=>`<div class="payment-card" data-method="${x.method}">
- <h4>${x.method}</h4>
- <label>Account Number</label><input class="pay-number" maxlength="30" value="${escapeHtml(x.account_number||"")}" placeholder="Enter ${x.method} number">
- <label>Payment Instructions</label><textarea class="pay-instructions" maxlength="500" placeholder="Example: Send Money করুন">${escapeHtml(x.instructions||"")}</textarea>
- <label class="toggle"><input class="pay-enabled" type="checkbox" ${x.enabled?"checked":""}> Enable this method</label>
- </div>`).join("");
- }catch(err){holder.innerHTML=`<p class="error">${escapeHtml(err.message)}</p>`}
+ const holder=document.getElementById("paymentSettings");
+ holder.innerHTML='<p class="muted">Loading...</p>';
+
+ try{
+  const d=await api("/api/admin/payment-settings");
+
+  holder.innerHTML=d.methods.map(x=>`
+   <div class="payment-card" data-method="${escapeHtml(x.method)}">
+    <h4>${escapeHtml(x.method)}</h4>
+    <label>Account Number</label>
+    <input class="pay-number" maxlength="30"
+     value="${escapeHtml(x.account_number||"")}"
+     placeholder="Enter ${escapeHtml(x.method)} number">
+    <label>Payment Instructions</label>
+    <textarea class="pay-instructions" maxlength="500"
+     placeholder="Example: Send Money করুন">${escapeHtml(x.instructions||"")}</textarea>
+    <label class="toggle">
+     <input class="pay-enabled" type="checkbox" ${x.enabled?"checked":""}>
+     Enable this method
+    </label>
+   </div>
+  `).join("");
+
+ }catch(err){
+  holder.innerHTML=`<p class="error">${escapeHtml(err.message)}</p>`;
+ }
 }
+
 document.getElementById("savePaymentsBtn").addEventListener("click",async()=>{
- const btn=document.getElementById("savePaymentsBtn"),msg=document.getElementById("paymentMessage");
- btn.disabled=true;msg.textContent="Saving...";
+ const btn=document.getElementById("savePaymentsBtn");
+ const msg=document.getElementById("paymentMessage");
+
+ btn.disabled=true;
+ msg.textContent="Saving...";
+
  try{
   const cards=[...document.querySelectorAll(".payment-card")];
+
   for(const card of cards){
-   const method=card.dataset.method;
-   await api("/api/admin/payment-settings",{method:"POST",body:JSON.stringify({
-    method,account_number:card.querySelector(".pay-number").value.trim(),
-    instructions:card.querySelector(".pay-instructions").value.trim(),
-    enabled:card.querySelector(".pay-enabled").checked
-   })});
+   await api("/api/admin/payment-settings",{
+    method:"POST",
+    body:JSON.stringify({
+     method:card.dataset.method,
+     account_number:card.querySelector(".pay-number").value.trim(),
+     instructions:card.querySelector(".pay-instructions").value.trim(),
+     enabled:card.querySelector(".pay-enabled").checked
+    })
+   });
   }
+
   msg.textContent="সব Payment Settings সফলভাবে Save হয়েছে।";
- }catch(err){msg.textContent="Save failed: "+err.message}
- finally{btn.disabled=false}
+
+ }catch(err){
+  msg.textContent="Save failed: "+err.message;
+ }finally{
+  btn.disabled=false;
+ }
 });
-async function reviewRequest(btn, kind){
- const action=btn.dataset.action;
- const question=kind==="withdraw"
-  ? (action==="approve"?"টাকা পাঠানো সম্পন্ন হয়েছে কি? পাঠানো হয়ে থাকলেই Approve করো।":"Withdraw বাতিল করে টাকা Wallet-এ ফেরত দেবে?")
-  : `Are you sure you want to ${action} this deposit?`;
- if(!confirm(question))return;
- btn.disabled=true;
- try{
-  await api(`/api/admin/${kind==="withdraw"?"withdrawals":"deposits"}/${encodeURIComponent(btn.dataset.id)}/review`,{method:"POST",body:JSON.stringify({action})});
-  await loadDashboard();
- }catch(err){alert(err.message);btn.disabled=false}
+
+// PRIME PACKAGE MANAGEMENT
+function resetPrimeForm(){
+ editingPrimeId=null;
+
+ document.getElementById("primeName").value="";
+ document.getElementById("primePrice").value="";
+ document.getElementById("primeReward").value="";
+ document.getElementById("primeActive").value="true";
+
+ document.getElementById("primeFormTitle").textContent=
+  "➕ Create New Prime Package";
+
+ document.getElementById("primeFormHint").textContent=
+  "নতুন প্যাকেজের তথ্য দাও।";
+
+ document.getElementById("savePrimeBtn").textContent=
+  "Create Package";
+
+ document.getElementById("cancelPrimeEdit").hidden=true;
+ document.getElementById("primeFormMessage").textContent="";
 }
+
+function editPrimePackage(p){
+ editingPrimeId=p.id;
+
+ document.getElementById("primeName").value=p.name||"";
+ document.getElementById("primePrice").value=p.price||"";
+ document.getElementById("primeReward").value=p.daily_reward||"";
+ document.getElementById("primeActive").value=String(p.is_active);
+
+ document.getElementById("primeFormTitle").textContent=
+  "✏️ Edit Prime Package";
+
+ document.getElementById("primeFormHint").textContent=
+  "তথ্য পরিবর্তন করে Update Package চাপ দাও।";
+
+ document.getElementById("savePrimeBtn").textContent=
+  "Update Package";
+
+ document.getElementById("cancelPrimeEdit").hidden=false;
+ document.getElementById("primeFormMessage").textContent="";
+
+ document.getElementById("primeSection").scrollIntoView({
+  behavior:"smooth",block:"start"
+ });
+}
+
+async function loadPrimePackages(){
+ const holder=document.getElementById("primePackages");
+ const msg=document.getElementById("primeListMessage");
+
+ holder.innerHTML='<p class="muted">Loading Prime Packages...</p>';
+ msg.textContent="";
+
+ try{
+  const d=await api("/api/admin/prime-packages");
+  const packages=d.packages||[];
+
+  if(!packages.length){
+   holder.innerHTML='<p class="empty">এখনো কোনো Prime Package তৈরি করা হয়নি। উপরের ফর্ম দিয়ে প্রথম Package তৈরি করো।</p>';
+   return;
+  }
+
+  holder.innerHTML=packages.map(p=>`
+   <article class="prime-card">
+    <span class="prime-badge ${p.is_active?"":"off"}">
+     ${p.is_active?"● ACTIVE":"● INACTIVE"}
+    </span>
+
+    <h4>👑 ${escapeHtml(p.name)}</h4>
+
+    <div class="prime-details">
+     <div class="prime-detail">
+      <small>Package Price</small>
+      <strong>${money(p.price)}</strong>
+     </div>
+     <div class="prime-detail">
+      <small>Daily Reward</small>
+      <strong>${money(p.daily_reward)}</strong>
+     </div>
+     <div class="prime-detail">
+      <small>Duration</small>
+      <strong>${Number(p.duration_days||30)} Days</strong>
+     </div>
+     <div class="prime-detail">
+      <small>Created</small>
+      <strong>${dateText(p.created_at)}</strong>
+     </div>
+    </div>
+
+    <div class="prime-card-actions">
+     <button class="gold-btn" data-prime-edit="${escapeHtml(p.id)}">
+      ✏️ Edit
+     </button>
+     <button class="${p.is_active?"reject":"approve"}"
+      data-prime-toggle="${escapeHtml(p.id)}"
+      data-active="${String(p.is_active)}">
+      ${p.is_active?"Deactivate":"Activate"}
+     </button>
+    </div>
+   </article>
+  `).join("");
+
+ }catch(err){
+  holder.innerHTML=`<p class="error">${escapeHtml(err.message)}</p>`;
+  msg.textContent="Package list load failed.";
+ }
+}
+
+document.getElementById("savePrimeBtn").addEventListener("click",async()=>{
+ const btn=document.getElementById("savePrimeBtn");
+ const msg=document.getElementById("primeFormMessage");
+
+ const name=document.getElementById("primeName").value.trim();
+ const price=Number(document.getElementById("primePrice").value);
+ const dailyReward=Number(document.getElementById("primeReward").value);
+ const isActive=document.getElementById("primeActive").value==="true";
+
+ if(name.length<2){
+  msg.textContent="Package Name কমপক্ষে ২ অক্ষরের হতে হবে।";
+  return;
+ }
+
+ if(!Number.isFinite(price)||price<=0){
+  msg.textContent="সঠিক Package Price দাও।";
+  return;
+ }
+
+ if(!Number.isFinite(dailyReward)||dailyReward<=0){
+  msg.textContent="সঠিক Daily Reward দাও।";
+  return;
+ }
+
+ btn.disabled=true;
+ btn.textContent="Saving...";
+ msg.textContent="";
+
+ try{
+  const body={
+   name,
+   price,
+   daily_reward:dailyReward,
+   is_active:isActive
+  };
+
+  if(editingPrimeId)body.id=editingPrimeId;
+
+  const result=await api("/api/admin/prime-packages",{
+   method:"POST",
+   body:JSON.stringify(body)
+  });
+
+  msg.textContent=result.message||"Package saved successfully.";
+
+  resetPrimeForm();
+  document.getElementById("primeFormMessage").textContent=
+   result.message||"Package saved successfully.";
+
+  await loadPrimePackages();
+
+ }catch(err){
+  msg.textContent=err.message;
+ }finally{
+  btn.disabled=false;
+  btn.textContent=editingPrimeId?"Update Package":"Create Package";
+ }
+});
+
+document.getElementById("cancelPrimeEdit").addEventListener("click",()=>{
+ resetPrimeForm();
+});
+
+document.getElementById("refreshPrimeBtn").addEventListener("click",()=>{
+ loadPrimePackages();
+});
+
+document.getElementById("primePackages").addEventListener("click",async e=>{
+ const editBtn=e.target.closest("[data-prime-edit]");
+ const toggleBtn=e.target.closest("[data-prime-toggle]");
+
+ if(editBtn){
+  try{
+   const d=await api("/api/admin/prime-packages");
+   const p=(d.packages||[]).find(x=>x.id===editBtn.dataset.primeEdit);
+   if(!p)throw new Error("Package not found.");
+   editPrimePackage(p);
+  }catch(err){
+   document.getElementById("primeListMessage").textContent=err.message;
+  }
+  return;
+ }
+
+ if(toggleBtn){
+  const id=toggleBtn.dataset.primeToggle;
+  const currentlyActive=toggleBtn.dataset.active==="true";
+  const nextActive=!currentlyActive;
+
+  if(!confirm(nextActive
+   ?"এই Package আবার Active করতে চাও?"
+   :"এই Package Inactive করতে চাও?"))return;
+
+  toggleBtn.disabled=true;
+
+  try{
+   const d=await api("/api/admin/prime-packages");
+   const p=(d.packages||[]).find(x=>x.id===id);
+
+   if(!p)throw new Error("Package not found.");
+
+   await api("/api/admin/prime-packages",{
+    method:"POST",
+    body:JSON.stringify({
+     id:p.id,
+     name:p.name,
+     price:Number(p.price),
+     daily_reward:Number(p.daily_reward),
+     is_active:nextActive
+    })
+   });
+
+   document.getElementById("primeListMessage").textContent=
+    nextActive?"Package activated.":"Package deactivated.";
+
+   await loadPrimePackages();
+
+  }catch(err){
+   document.getElementById("primeListMessage").textContent=err.message;
+   toggleBtn.disabled=false;
+  }
+ }
+});
+
+// DEPOSIT / WITHDRAW REVIEW
+async function reviewRequest(btn,kind){
+ const action=btn.dataset.action;
+
+ const question=kind==="withdraw"
+  ?(action==="approve"
+   ?"টাকা পাঠানো সম্পন্ন হয়েছে কি? পাঠানো হয়ে থাকলেই Approve করো।"
+   :"Withdraw বাতিল করে টাকা Wallet-এ ফেরত দেবে?")
+  :`Are you sure you want to ${action} this deposit?`;
+
+ if(!confirm(question))return;
+
+ btn.disabled=true;
+
+ try{
+  await api(
+   `/api/admin/${kind==="withdraw"?"withdrawals":"deposits"}/${encodeURIComponent(btn.dataset.id)}/review`,
+   {
+    method:"POST",
+    body:JSON.stringify({action})
+   }
+  );
+
+  await loadDashboard();
+
+ }catch(err){
+  alert(err.message);
+  btn.disabled=false;
+ }
+}
+
 document.getElementById("pendingRows").addEventListener("click",e=>{
- const btn=e.target.closest("button[data-id]");if(btn)reviewRequest(btn,"deposit");
+ const btn=e.target.closest("button[data-id]");
+ if(btn)reviewRequest(btn,"deposit");
 });
+
 document.getElementById("pendingWithdrawRows").addEventListener("click",e=>{
- const btn=e.target.closest("button[data-id]");if(btn)reviewRequest(btn,"withdraw");
+ const btn=e.target.closest("button[data-id]");
+ if(btn)reviewRequest(btn,"withdraw");
 });
-document.getElementById("refreshBtn").onclick=()=>{loadDashboard();loadPaymentSettings()};
-document.getElementById("logoutBtn").onclick=()=>{token="";sessionStorage.removeItem("esy_admin_token");showApp(false)};
-if(token){showApp(true);loadDashboard();loadPaymentSettings()}else showApp(false);
+
+// REFRESH / LOGOUT
+document.getElementById("refreshBtn").onclick=()=>{
+ loadDashboard();
+ loadPaymentSettings();
+ loadPrimePackages();
+};
+
+document.getElementById("logoutBtn").onclick=()=>{
+ token="";
+ sessionStorage.removeItem("esy_admin_token");
+ showApp(false);
+};
+
+if(token){
+ showApp(true);
+ loadDashboard();
+ loadPaymentSettings();
+ loadPrimePackages();
+}else{
+ showApp(false);
+}
 </script>
 </body>
 </html>
