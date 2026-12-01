@@ -8,6 +8,7 @@ app.use(express.json({ limit: "20kb" }));
 
 const PORT = process.env.PORT || 3000;
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
+const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const ADMIN_SESSION_SECRET = process.env.ADMIN_SESSION_SECRET;
 const ADMIN_TELEGRAM_ID = Number(process.env.ADMIN_TELEGRAM_ID || "8650837438");
@@ -1346,7 +1347,197 @@ app.post("/api/admin/withdrawals/:id/review", adminAuth, async (req, res) => {
     });
   }
 });
+// ================= ADMIN TELEGRAM BOT =================
 
+let adminBot = null;
+
+if (ADMIN_BOT_TOKEN) {
+  adminBot = new Telegraf(ADMIN_BOT_TOKEN);
+
+  async function adminAccess(ctx) {
+    if (!supabase) {
+      await ctx.reply("Database is not configured.");
+      return false;
+    }
+
+    const allowed = await isAdmin(ctx.from.id);
+
+    if (!allowed) {
+      await ctx.reply("⛔ Unauthorized access.");
+      return false;
+    }
+
+    return true;
+  }
+
+  adminBot.start(async (ctx) => {
+    if (!(await adminAccess(ctx))) return;
+
+    return ctx.reply(
+      "🛡️ Welcome to ESY EARN BD ADMIN\n\nChoose an option:",
+      Markup.inlineKeyboard([
+        [Markup.button.callback("📊 Dashboard", "ab_dashboard")],
+        [
+          Markup.button.callback("📥 Deposits", "ab_deposits"),
+          Markup.button.callback("📤 Withdrawals", "ab_withdrawals")
+        ],
+        [Markup.button.callback("💎 Prime Packages", "ab_packages")]
+      ])
+    );
+  });
+
+  adminBot.command("admin", async (ctx) => {
+    if (!(await adminAccess(ctx))) return;
+
+    return ctx.reply(
+      "🛡️ ESY EARN BD ADMIN MENU",
+      Markup.inlineKeyboard([
+        [Markup.button.callback("📊 Dashboard", "ab_dashboard")],
+        [
+          Markup.button.callback("📥 Deposits", "ab_deposits"),
+          Markup.button.callback("📤 Withdrawals", "ab_withdrawals")
+        ],
+        [Markup.button.callback("💎 Prime Packages", "ab_packages")]
+      ])
+    );
+  });
+
+  adminBot.command("dashboard", async (ctx) => {
+    if (!(await adminAccess(ctx))) return;
+
+    try {
+      const [users, wallets, deposits, withdrawals] = await Promise.all([
+        supabase.from("profiles").select("*", { count: "exact", head: true }),
+        supabase.from("wallets").select("balance"),
+        supabase.from("transactions").select("*", { count: "exact", head: true })
+          .eq("transaction_type", "deposit").eq("status", "pending"),
+        supabase.from("transactions").select("*", { count: "exact", head: true })
+          .eq("transaction_type", "withdraw").eq("status", "pending")
+      ]);
+
+      if (users.error) throw users.error;
+      if (wallets.error) throw wallets.error;
+      if (deposits.error) throw deposits.error;
+      if (withdrawals.error) throw withdrawals.error;
+
+      const balance = (wallets.data || []).reduce(
+        (sum, wallet) => sum + Number(wallet.balance || 0), 0
+      );
+
+      return ctx.reply(
+        "📊 ADMIN DASHBOARD\n\n" +
+        `👥 Total Users: ${users.count || 0}\n` +
+        `💰 Wallet Balance: ৳${balance.toFixed(2)}\n` +
+        `📥 Pending Deposits: ${deposits.count || 0}\n` +
+        `📤 Pending Withdrawals: ${withdrawals.count || 0}`
+      );
+    } catch (error) {
+      console.error("Admin dashboard:", error.message);
+      return ctx.reply("Could not load dashboard.");
+    }
+  });
+
+  adminBot.command("deposits", async (ctx) => {
+    if (!(await adminAccess(ctx))) return;
+
+    try {
+      const { data, error } = await supabase
+        .from("transactions")
+        .select("id,user_id,amount,payment_method,account_number,reference_id,created_at")
+        .eq("transaction_type", "deposit")
+        .eq("status", "pending")
+        .order("created_at", { ascending: true })
+        .limit(10);
+
+      if (error) throw error;
+
+      if (!data?.length) return ctx.reply("✅ No pending deposits.");
+
+      for (const d of data) {
+        await ctx.reply(
+          `📥 DEPOSIT REQUEST\n\n` +
+          `User: ${d.user_id}\n` +
+          `Amount: ৳${d.amount}\n` +
+          `Method: ${d.payment_method}\n` +
+          `Account: ${d.account_number}\n` +
+          `Reference: ${d.reference_id}\n` +
+          `Transaction: ${d.id}`
+        );
+      }
+    } catch (error) {
+      console.error("Admin deposits:", error.message);
+      return ctx.reply("Could not load deposits.");
+    }
+  });
+
+  adminBot.command("withdrawals", async (ctx) => {
+    if (!(await adminAccess(ctx))) return;
+
+    try {
+      const { data, error } = await supabase
+        .from("transactions")
+        .select("id,user_id,amount,payment_method,account_number,created_at")
+        .eq("transaction_type", "withdraw")
+        .eq("status", "pending")
+        .order("created_at", { ascending: true })
+        .limit(10);
+
+      if (error) throw error;
+
+      if (!data?.length) return ctx.reply("✅ No pending withdrawals.");
+
+      for (const w of data) {
+        await ctx.reply(
+          `📤 WITHDRAWAL REQUEST\n\n` +
+          `User: ${w.user_id}\n` +
+          `Amount: ৳${w.amount}\n` +
+          `Method: ${w.payment_method}\n` +
+          `Account: ${w.account_number}\n` +
+          `Transaction: ${w.id}`
+        );
+      }
+    } catch (error) {
+      console.error("Admin withdrawals:", error.message);
+      return ctx.reply("Could not load withdrawals.");
+    }
+  });
+
+  adminBot.command("packages", async (ctx) => {
+    if (!(await adminAccess(ctx))) return;
+
+    try {
+      const { data, error } = await supabase
+        .from("prime_packages")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(20);
+
+      if (error) throw error;
+
+      if (!data?.length) return ctx.reply("No Prime packages found.");
+
+      for (const p of data) {
+        await ctx.reply(
+          `💎 ${p.name}\n` +
+          `Price: ৳${p.price}\n` +
+          `Daily Reward: ৳${p.daily_reward}\n` +
+          `Status: ${p.is_active ? "Active" : "Inactive"}`
+        );
+      }
+    } catch (error) {
+      console.error("Admin packages:", error.message);
+      return ctx.reply("Could not load packages.");
+    }
+  });
+
+  adminBot.catch((error) => {
+    console.error("Admin Bot error:", error.message);
+  });
+
+  adminBot.launch()
+    .then(() => console.log("Admin Telegram Bot started!"))
+    .catch((error) => console.error("Admin Bot failed:", error.message));
+}
 // Telegram bot
 let bot = null;
 
@@ -1664,5 +1855,12 @@ app.listen(PORT, () => {
   console.log(`ESY EARN BD server running on port ${PORT}`);
 });
 
-process.once("SIGINT", () => bot?.stop("SIGINT"));
-process.once("SIGTERM", () => bot?.stop("SIGTERM"));
+process.once("SIGINT", () => {
+  bot?.stop("SIGINT");
+  adminBot?.stop("SIGINT");
+});
+
+process.once("SIGTERM", () => {
+  bot?.stop("SIGTERM");
+  adminBot?.stop("SIGTERM");
+});
