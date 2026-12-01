@@ -796,6 +796,292 @@ app.post("/api/withdraw", async (req, res) => {
   }
 });
 
+// ==========================================
+// PRIME JOB API
+// ==========================================
+
+function primeDhakaDate() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Dhaka",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(new Date());
+  const values = {};
+  for (const part of parts) {
+    if (part.type !== "literal") values[part.type] = part.value;
+  }
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+async function primeAdminAllowed(res) {
+  if (!Number.isSafeInteger(ADMIN_TELEGRAM_ID) ||
+      !(await isAdmin(ADMIN_TELEGRAM_ID))) {
+    res.status(403).json({
+      success: false,
+      message: "Configured admin ID is not authorized."
+    });
+    return false;
+  }
+  return true;
+}
+
+// User: get active packages, purchases, claims and wallet
+app.post("/api/prime/data", async (req, res) => {
+  try {
+    if (!supabase) return res.status(503).json({ success: false, message: "Database is not configured." });
+
+    const user = verifyTelegramData(req.body?.initData);
+    if (!user) return res.status(401).json({ success: false, message: "Invalid or expired Telegram login." });
+
+    const today = primeDhakaDate();
+    const [packages, purchases, claims, wallet] = await Promise.all([
+      supabase.from("prime_packages")
+        .select("id,name,price,daily_reward,duration_days,is_active")
+        .eq("is_active", true)
+        .order("price"),
+      supabase.from("user_prime_packages")
+        .select("id,package_id,package_name,price_paid,daily_reward,starts_at,expires_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
+      supabase.from("prime_claims")
+        .select("user_package_id,claim_date,reward_amount")
+        .eq("user_id", user.id)
+        .eq("claim_date", today),
+      supabase.from("wallets")
+        .select("balance,total_earnings")
+        .eq("user_id", user.id)
+        .single()
+    ]);
+
+    for (const result of [packages, purchases, claims, wallet]) {
+      if (result.error) throw result.error;
+    }
+
+    const claimed = new Set((claims.data || []).map(x => x.user_package_id));
+    const now = Date.now();
+
+    const purchaseRows = (purchases.data || []).map(x => ({
+      ...x,
+      is_active: new Date(x.starts_at).getTime() <= now &&
+        new Date(x.expires_at).getTime() > now,
+      claimed_today: claimed.has(x.id)
+    }));
+
+    res.json({
+      success: true,
+      today,
+      packages: packages.data || [],
+      purchases: purchaseRows,
+      wallet: wallet.data
+    });
+  } catch (error) {
+    console.error("Prime data:", error.message);
+    res.status(500).json({
+      success: false,
+      message: "Could not load Prime Job data."
+    });
+  }
+});
+
+// User: purchase package using wallet balance
+app.post("/api/prime/purchase", async (req, res) => {
+  try {
+    if (!supabase) return res.status(503).json({ success: false, message: "Database is not configured." });
+
+    const user = verifyTelegramData(req.body?.initData);
+    if (!user) return res.status(401).json({ success: false, message: "Invalid or expired Telegram login." });
+
+    const packageId = String(req.body?.package_id || "");
+    if (!/^[0-9a-f-]{36}$/i.test(packageId)) {
+      return res.status(400).json({ success: false, message: "Invalid package." });
+    }
+
+    const { data, error } = await supabase.rpc("purchase_prime_package", {
+      p_user_id: user.id,
+      p_package_id: packageId
+    });
+
+    if (error) {
+      console.error("Prime purchase RPC:", error.message);
+      const message = /insufficient/i.test(error.message)
+        ? "Insufficient wallet balance."
+        : /not found|inactive/i.test(error.message)
+          ? "This package is unavailable."
+          : "Could not purchase this package.";
+
+      return res.status(400).json({ success: false, message });
+    }
+
+    const { data: wallet, error: walletError } = await supabase
+      .from("wallets")
+      .select("balance,total_earnings")
+      .eq("user_id", user.id)
+      .single();
+
+    if (walletError) throw walletError;
+
+    res.json({
+      success: true,
+      message: "Prime package activated successfully!",
+      purchase: data,
+      wallet
+    });
+  } catch (error) {
+    console.error("Prime purchase:", error.message);
+    res.status(500).json({
+      success: false,
+      message: "Could not complete package purchase."
+    });
+  }
+});
+
+// User: claim daily reward
+app.post("/api/prime/claim", async (req, res) => {
+  try {
+    if (!supabase) return res.status(503).json({ success: false, message: "Database is not configured." });
+
+    const user = verifyTelegramData(req.body?.initData);
+    if (!user) return res.status(401).json({ success: false, message: "Invalid or expired Telegram login." });
+
+    const purchaseId = String(req.body?.user_package_id || "");
+    if (!/^[0-9a-f-]{36}$/i.test(purchaseId)) {
+      return res.status(400).json({ success: false, message: "Invalid Prime package." });
+    }
+
+    const { data, error } = await supabase.rpc("claim_prime_package", {
+      p_user_id: user.id,
+      p_user_package_id: purchaseId
+    });
+
+    if (error) {
+      console.error("Prime claim RPC:", error.message);
+      const message = /already claimed|duplicate key/i.test(error.message)
+        ? "You have already claimed this package today."
+        : /expired|inactive/i.test(error.message)
+          ? "This package has expired."
+          : "Could not claim today's reward.";
+
+      return res.status(400).json({ success: false, message });
+    }
+
+    const { data: wallet, error: walletError } = await supabase
+      .from("wallets")
+      .select("balance,total_earnings")
+      .eq("user_id", user.id)
+      .single();
+
+    if (walletError) throw walletError;
+
+    res.json({
+      success: true,
+      message: "Daily reward claimed successfully!",
+      result: data,
+      wallet
+    });
+  } catch (error) {
+    console.error("Prime claim:", error.message);
+    res.status(500).json({
+      success: false,
+      message: "Could not claim reward."
+    });
+  }
+});
+
+// Admin: list Prime packages
+app.get("/api/admin/prime-packages", adminAuth, async (req, res) => {
+  try {
+    if (!supabase) return res.status(503).json({ success: false, message: "Database is not configured." });
+    if (!(await primeAdminAllowed(res))) return;
+
+    const { data, error } = await supabase
+      .from("prime_packages")
+      .select("id,name,price,daily_reward,duration_days,is_active,created_at,updated_at")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    res.json({ success: true, packages: data || [] });
+  } catch (error) {
+    console.error("Admin Prime packages:", error.message);
+    res.status(500).json({
+      success: false,
+      message: "Could not load Prime packages."
+    });
+  }
+});
+
+// Admin: create or update package
+// Existing purchases retain the reward saved at purchase time.
+app.post("/api/admin/prime-packages", adminAuth, async (req, res) => {
+  try {
+    if (!supabase) return res.status(503).json({ success: false, message: "Database is not configured." });
+    if (!(await primeAdminAllowed(res))) return;
+
+    const id = req.body?.id ? String(req.body.id) : null;
+    const name = String(req.body?.name || "").trim();
+    const price = Number(req.body?.price);
+    const dailyReward = Number(req.body?.daily_reward);
+    const isActive = req.body?.is_active ?? true;
+
+    if (
+      name.length < 2 ||
+      name.length > 80 ||
+      !Number.isFinite(price) ||
+      price <= 0 ||
+      price > 1000000 ||
+      Math.round(price * 100) !== price * 100 ||
+      !Number.isFinite(dailyReward) ||
+      dailyReward <= 0 ||
+      dailyReward > 1000000 ||
+      Math.round(dailyReward * 100) !== dailyReward * 100 ||
+      typeof isActive !== "boolean"
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Enter a valid package name, price and daily reward."
+      });
+    }
+
+    if (id && !/^[0-9a-f-]{36}$/i.test(id)) {
+      return res.status(400).json({ success: false, message: "Invalid package ID." });
+    }
+
+    const row = {
+      name,
+      price: price.toFixed(2),
+      daily_reward: dailyReward.toFixed(2),
+      duration_days: 30,
+      is_active: isActive,
+      updated_at: new Date().toISOString()
+    };
+
+    const query = id
+      ? supabase.from("prime_packages").update(row).eq("id", id)
+      : supabase.from("prime_packages").insert(row);
+
+    const { data, error } = await query
+      .select("id,name,price,daily_reward,duration_days,is_active,created_at,updated_at")
+      .single();
+
+    if (error) throw error;
+
+    res.json({
+      success: true,
+      message: id
+        ? "Prime package updated successfully."
+        : "Prime package created successfully.",
+      package: data
+    });
+  } catch (error) {
+    console.error("Save Prime package:", error.message);
+    res.status(500).json({
+      success: false,
+      message: "Could not save Prime package."
+    });
+  }
+});
+
 // Admin login
 app.post("/api/admin/login", (req, res) => {
   const ip = req.ip || req.socket.remoteAddress || "unknown";
