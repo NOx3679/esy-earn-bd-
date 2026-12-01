@@ -690,161 +690,242 @@ document.getElementById("shareReferralBtn").onclick = async () => {
 // ================= PRIME JOB PACKAGE SYSTEM =================
 
 (function initPrimeJobSystem() {
-
     const primePage = document.getElementById("primeJobPage");
-
     if (!primePage) return;
 
-    // Prime Job design
-    const primeStyles = document.createElement("style");
+    let currentPackages = [];
+    let currentPurchases = [];
+    let selectedPackage = null;
 
+    const primeStyles = document.createElement("style");
     primeStyles.textContent = `
+        #primeJobPage {
+            color: #effff5;
+        }
+
         #primeJobPage .prime-intro {
-            color:#9bb9ad;
-            line-height:1.6;
-            margin-bottom:18px;
+            color: #a5c5b3;
+            line-height: 1.7;
+            margin-bottom: 18px;
         }
 
         #primeJobPage .prime-wallet {
-            padding:16px 18px;
-            margin:16px 0;
-            border-radius:16px;
-            background:linear-gradient(135deg,#124b35,#0c2b20);
-            border:1px solid #327b58;
-            color:#eafff4;
+            padding: 20px;
+            margin: 18px 0;
+            border-radius: 19px;
+            background: linear-gradient(135deg,#14563b,#09271c);
+            border: 1px solid #b58a3b;
+            box-shadow: 0 8px 25px #0004;
         }
 
         #primeJobPage .prime-wallet strong {
-            display:block;
-            font-size:25px;
-            margin-top:5px;
-            color:#72e5ae;
+            display: block;
+            font-size: 28px;
+            margin-top: 7px;
+            color: #f5d58b;
         }
 
         #primeJobPage .prime-section-title {
-            margin:24px 0 12px;
-            font-size:19px;
+            margin: 25px 0 13px;
+            font-size: 19px;
+            color: #f4d58f;
         }
 
         #primeJobPage .prime-package-grid {
-            display:grid;
-            grid-template-columns:1fr;
-            gap:14px;
-            margin-bottom:20px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
         }
 
         #primeJobPage .prime-package {
-            padding:18px;
-            border-radius:17px;
-            border:1px solid #876f3c;
-            background:linear-gradient(145deg,#153c2d,#0c241b);
-            box-shadow:0 8px 22px #0003;
-            color:#effff6;
+            position: relative;
+            overflow: hidden;
+            padding: 20px;
+            border-radius: 19px;
+            border: 1px solid #9c793e;
+            background: linear-gradient(145deg,#174632,#0a251a);
+            box-shadow: 0 9px 25px #0004;
+            transition: transform .2s ease, border-color .2s ease;
+        }
+
+        #primeJobPage .prime-package:active {
+            transform: scale(.985);
         }
 
         #primeJobPage .prime-package h3 {
-            color:#ffe0a0;
-            margin:0 0 12px;
+            color: #ffe2a1;
+            font-size: 20px;
+            margin: 5px 0 13px;
         }
 
-        #primeJobPage .prime-package .prime-price {
-            font-size:24px;
-            font-weight:800;
-            margin:8px 0;
+        #primeJobPage .prime-price {
+            color: #fff;
+            font-size: 27px;
+            font-weight: 900;
+            margin: 10px 0;
         }
 
-        #primeJobPage .prime-package .prime-reward {
-            color:#70e2aa;
-            font-weight:700;
-            margin:8px 0 14px;
+        #primeJobPage .prime-reward {
+            color: #83edb2;
+            font-weight: 800;
+            margin: 12px 0;
         }
 
         #primeJobPage .prime-package p {
-            color:#a9c6b8;
-            margin:7px 0;
-            line-height:1.5;
+            color: #b5d0c0;
+            margin: 8px 0;
+            line-height: 1.5;
         }
 
-        #primeJobPage .prime-package button {
-            width:100%;
-            border:0;
-            border-radius:11px;
-            padding:13px;
-            color:white;
-            font-weight:800;
-            background:linear-gradient(100deg,#18b77b,#08794e);
-        }
-
-        #primeJobPage .prime-package button.claim {
-            background:linear-gradient(100deg,#c99a3b,#927027);
+        #primeJobPage .prime-package button,
+        #primeJobPage .prime-modal button {
+            width: 100%;
+            border: 0;
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 12px;
+            color: #fff;
+            font-weight: 800;
+            background: linear-gradient(100deg,#18b879,#08764b);
+            cursor: pointer;
         }
 
         #primeJobPage .prime-package button:disabled {
-            opacity:.55;
+            opacity: .65;
+            cursor: not-allowed;
+            background: #455b4e;
+        }
+
+        #primeJobPage .prime-package button.claim {
+            background: linear-gradient(100deg,#c99a3b,#927027);
         }
 
         #primeJobPage .prime-tag {
-            display:inline-block;
-            padding:5px 9px;
-            border-radius:20px;
-            background:#164c35;
-            color:#8ff0b8;
-            font-size:11px;
-            margin-bottom:10px;
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 30px;
+            background: #174e36;
+            color: #a4f3c1;
+            font-size: 11px;
+            font-weight: 800;
+            margin-bottom: 9px;
+        }
+
+        #primeJobPage .prime-tag.purchased {
+            background: #58451e;
+            color: #ffe0a0;
         }
 
         #primeJobPage .prime-message {
-            min-height:20px;
-            margin:10px 0;
-            color:#80e8b2;
-            line-height:1.5;
+            min-height: 20px;
+            margin: 12px 0;
+            color: #80e8b2;
+            line-height: 1.5;
         }
 
         #primeJobPage .prime-empty {
-            padding:17px;
-            border:1px dashed #416b55;
-            border-radius:13px;
-            color:#a9c6b8;
+            padding: 18px;
+            border: 1px dashed #52745e;
+            border-radius: 14px;
+            color: #b4cabb;
+            background: #10291e;
         }
 
         #primeJobPage .prime-purchase-card {
-            padding:16px;
-            margin:12px 0;
-            border-radius:15px;
-            border:1px solid #32674d;
-            background:#102c21;
+            padding: 18px;
+            margin: 13px 0;
+            border-radius: 17px;
+            border: 1px solid #547b5e;
+            background: linear-gradient(145deg,#123927,#0b251a);
         }
 
         #primeJobPage .prime-purchase-card h4 {
-            margin:0 0 9px;
-            color:#ffe0a0;
+            margin: 0 0 10px;
+            color: #ffe0a0;
+            font-size: 18px;
         }
 
         #primeJobPage .prime-purchase-card p {
-            margin:7px 0;
-            color:#b8d1c4;
+            margin: 8px 0;
+            color: #c0d7c8;
         }
 
         #primeJobPage .prime-purchase-card button {
-            margin-top:9px;
-            width:100%;
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        #primeJobPage .prime-modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: #000b;
+            backdrop-filter: blur(7px);
+        }
+
+        #primeJobPage .prime-modal-overlay.show {
+            display: flex;
+        }
+
+        #primeJobPage .prime-modal {
+            width: 100%;
+            max-width: 390px;
+            padding: 23px;
+            border-radius: 21px;
+            border: 1px solid #b28b43;
+            background: linear-gradient(145deg,#174632,#091e15);
+            box-shadow: 0 20px 60px #0009;
+            animation: primeModalIn .2s ease;
+        }
+
+        @keyframes primeModalIn {
+            from { opacity: 0; transform: translateY(12px) scale(.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        #primeJobPage .prime-modal h3 {
+            color: #ffe0a0;
+            margin: 0 0 15px;
+            font-size: 21px;
+        }
+
+        #primeJobPage .prime-modal-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 0;
+            border-bottom: 1px solid #ffffff18;
+            color: #c5d9cc;
+        }
+
+        #primeJobPage .prime-modal-row strong {
+            color: #fff0c8;
+            text-align: right;
+        }
+
+        #primeJobPage .prime-modal .prime-cancel {
+            background: #405448;
         }
 
         @media(min-width:600px) {
             #primeJobPage .prime-package-grid {
-                grid-template-columns:repeat(2,minmax(0,1fr));
+                grid-template-columns: repeat(2,minmax(0,1fr));
             }
         }
     `;
-
     document.head.appendChild(primeStyles);
 
-    // Replace old demo tasks with real Prime package area
     primePage.innerHTML = `
-        <h2>প্রাইম কাজ 👑</h2>
+        <h2>Prime Job 👑</h2>
 
         <p class="prime-intro">
-            Prime Job — Admin-এর তৈরি প্যাকেজ কিনে ৩০ দিন পর্যন্ত Daily Claim করতে পারবে।
+            Admin-এর তৈরি Prime Package দেখুন। প্রতিটি প্যাকেজ একজন ইউজার
+            সর্বোচ্চ একবার কিনতে পারবেন।
         </p>
 
         <div class="prime-wallet">
@@ -852,37 +933,45 @@ document.getElementById("shareReferralBtn").onclick = async () => {
             <strong>৳ <span id="primeWalletBalance">0.00</span></strong>
         </div>
 
-        <div id="primeMessage"
-             class="prime-message"
-             role="status"
-             aria-live="polite"></div>
+        <div id="primeMessage" class="prime-message"
+             role="status" aria-live="polite"></div>
 
-        <h3 class="prime-section-title">
-            ✨ Available Prime Packages
-        </h3>
-
+        <h3 class="prime-section-title">✨ Available Packages</h3>
         <div id="primeAvailablePackages" class="prime-package-grid">
-            <div class="prime-empty">Prime Packages লোড হচ্ছে...</div>
+            <div class="prime-empty">Packages লোড হচ্ছে...</div>
         </div>
 
-        <h3 class="prime-section-title">
-            👑 My Active / Purchased Packages
-        </h3>
-
+        <h3 class="prime-section-title">👑 My Purchased Packages</h3>
         <div id="primeMyPackages">
-            <div class="prime-empty">তোমার Package-এর তথ্য লোড হচ্ছে...</div>
+            <div class="prime-empty">তথ্য লোড হচ্ছে...</div>
         </div>
 
         <button class="backBtn" id="primeBackBtn">
             ← Back to Dashboard
         </button>
+
+        <div class="prime-modal-overlay" id="primeConfirmOverlay">
+            <div class="prime-modal" role="dialog" aria-modal="true"
+                 aria-labelledby="primeConfirmTitle">
+                <h3 id="primeConfirmTitle">Confirm Purchase 👑</h3>
+                <div id="primeConfirmDetails"></div>
+                <p style="color:#f3d99e;font-size:12px;line-height:1.6;margin-top:15px">
+                    Confirm করলে প্যাকেজের মূল্য তোমার Wallet থেকে কাটা হবে।
+                    এই প্যাকেজটি পরে আবার কেনা যাবে না।
+                </p>
+                <button type="button" id="primeConfirmBuy">
+                    Confirm Purchase
+                </button>
+                <button type="button" class="prime-cancel" id="primeCancelBuy">
+                    Cancel
+                </button>
+            </div>
+        </div>
     `;
 
     function primeMessage(message, isError = false) {
         const box = document.getElementById("primeMessage");
-
         if (!box) return;
-
         box.textContent = message;
         box.style.color = isError ? "#ff9999" : "#80e8b2";
     }
@@ -890,9 +979,7 @@ document.getElementById("shareReferralBtn").onclick = async () => {
     async function primeRequest(path, body = {}) {
         const response = await fetch(API_URL + path, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 initData: tg?.initData || "",
                 ...body
@@ -909,68 +996,102 @@ document.getElementById("shareReferralBtn").onclick = async () => {
         return result;
     }
 
-    // Show packages created by Admin
-    function renderAvailablePackages(packages) {
-        const holder = document.getElementById("primeAvailablePackages");
+    function closePrimeModal() {
+        document.getElementById("primeConfirmOverlay")
+            ?.classList.remove("show");
+        selectedPackage = null;
+    }
 
+    function openPrimeModal(item) {
+        selectedPackage = item;
+
+        document.getElementById("primeConfirmDetails").innerHTML = `
+            <div class="prime-modal-row">
+                <span>Package</span>
+                <strong>${escapeHTML(item.name)}</strong>
+            </div>
+            <div class="prime-modal-row">
+                <span>Package Price</span>
+                <strong>৳${formatMoney(item.price)}</strong>
+            </div>
+            <div class="prime-modal-row">
+                <span>Daily Reward</span>
+                <strong>৳${formatMoney(item.daily_reward)}</strong>
+            </div>
+            <div class="prime-modal-row">
+                <span>Duration</span>
+                <strong>${Number(item.duration_days || 30)} Days</strong>
+            </div>
+        `;
+
+        document.getElementById("primeConfirmOverlay")
+            .classList.add("show");
+    }
+
+    function renderAvailablePackages(packages, purchases) {
+        const holder = document.getElementById("primeAvailablePackages");
         if (!holder) return;
 
         if (!packages.length) {
             holder.innerHTML = `
                 <div class="prime-empty">
-                    এখন কোনো Active Prime Package নেই। পরে আবার দেখুন।
+                    এখন কোনো Active Prime Package নেই।
                 </div>
             `;
             return;
         }
 
-        holder.innerHTML = packages.map(item => `
-            <article class="prime-package">
+        // Include expired and active purchases:
+        // a package remains purchased permanently for this user.
+        const purchasedIds = new Set(
+            purchases.map(item => String(item.package_id))
+        );
 
-                <span class="prime-tag">✦ PRIME PACKAGE</span>
+        holder.innerHTML = packages.map(item => {
+            const alreadyPurchased = purchasedIds.has(String(item.id));
 
-                <h3>${escapeHTML(item.name)}</h3>
+            return `
+                <article class="prime-package">
+                    <span class="prime-tag ${alreadyPurchased ? "purchased" : ""}">
+                        ${alreadyPurchased ? "✓ ALREADY PURCHASED" : "✦ PRIME PACKAGE"}
+                    </span>
 
-                <div class="prime-price">
-                    ৳${formatMoney(item.price)}
-                </div>
+                    <h3>${escapeHTML(item.name)}</h3>
 
-                <p>
-                    Package Duration:
-                    ${Number(item.duration_days || 30)} Days
-                </p>
+                    <div class="prime-price">
+                        ৳${formatMoney(item.price)}
+                    </div>
 
-                <div class="prime-reward">
-                    Daily Reward:
-                    ৳${formatMoney(item.daily_reward)}
-                </div>
+                    <p>Package Duration: ${Number(item.duration_days || 30)} Days</p>
 
-                <button type="button"
-                    data-prime-buy="${escapeHTML(item.id)}">
-                    Buy Package
-                </button>
+                    <div class="prime-reward">
+                        Daily Reward: ৳${formatMoney(item.daily_reward)}
+                    </div>
 
-            </article>
-        `).join("");
+                    <button type="button"
+                        ${alreadyPurchased ? "disabled" : ""}
+                        data-prime-buy="${alreadyPurchased ? "" : escapeHTML(item.id)}">
+                        ${alreadyPurchased ? "Already Purchased ✓" : "Buy Package"}
+                    </button>
+                </article>
+            `;
+        }).join("");
     }
 
-    // Show user's purchased packages
     function renderMyPackages(purchases) {
         const holder = document.getElementById("primeMyPackages");
-
         if (!holder) return;
 
         if (!purchases.length) {
             holder.innerHTML = `
                 <div class="prime-empty">
-                    তুমি এখনো কোনো Prime Package কিনোনি।
+                    তুমি এখনো কোনো Prime Package কেনোনি।
                 </div>
             `;
             return;
         }
 
         holder.innerHTML = purchases.map(item => {
-
             const active = item.is_active === true;
             const claimed = item.claimed_today === true;
 
@@ -978,17 +1099,13 @@ document.getElementById("shareReferralBtn").onclick = async () => {
                 ? new Date(item.expires_at).toLocaleString("bn-BD")
                 : "—";
 
-            const status = active ? "ACTIVE" : "EXPIRED";
-
             let button = "";
 
             if (active && !claimed) {
                 button = `
-                    <button type="button"
-                        class="claim"
+                    <button type="button" class="claim"
                         data-prime-claim="${escapeHTML(item.id)}">
-                        🎁 Claim Today's Reward —
-                        ৳${formatMoney(item.daily_reward)}
+                        🎁 Claim Today's Reward — ৳${formatMoney(item.daily_reward)}
                     </button>
                 `;
             } else if (active && claimed) {
@@ -1007,37 +1124,17 @@ document.getElementById("shareReferralBtn").onclick = async () => {
 
             return `
                 <article class="prime-purchase-card">
-
-                    <span class="prime-tag">${status}</span>
-
-                    <h4>
-                        ${escapeHTML(item.package_name || "Prime Package")}
-                    </h4>
-
-                    <p>
-                        কেনার দাম:
-                        ৳${formatMoney(item.price_paid)}
-                    </p>
-
-                    <p>
-                        Daily Reward:
-                        ৳${formatMoney(item.daily_reward)}
-                    </p>
-
-                    <p>
-                        মেয়াদ শেষ:
-                        ${escapeHTML(expires)}
-                    </p>
-
+                    <span class="prime-tag">${active ? "ACTIVE" : "EXPIRED"}</span>
+                    <h4>${escapeHTML(item.package_name || "Prime Package")}</h4>
+                    <p>কেনার দাম: ৳${formatMoney(item.price_paid)}</p>
+                    <p>Daily Reward: ৳${formatMoney(item.daily_reward)}</p>
+                    <p>মেয়াদ শেষ: ${escapeHTML(expires)}</p>
                     ${button}
-
                 </article>
             `;
-
         }).join("");
     }
 
-    // Load package data from backend
     async function loadPrimeData() {
         const available = document.getElementById("primeAvailablePackages");
         const mine = document.getElementById("primeMyPackages");
@@ -1073,26 +1170,23 @@ document.getElementById("shareReferralBtn").onclick = async () => {
         try {
             const result = await primeRequest("/api/prime/data");
 
-            const balance = Number(result.wallet?.balance || 0);
+            currentPackages = Array.isArray(result.packages)
+                ? result.packages : [];
 
+            currentPurchases = Array.isArray(result.purchases)
+                ? result.purchases : [];
+
+            const balance = Number(result.wallet?.balance || 0);
             const balanceEl = document.getElementById("primeWalletBalance");
 
             if (balanceEl) {
                 balanceEl.textContent = formatMoney(balance);
             }
 
-            if (result.wallet) {
-                updateWallet(result.wallet);
-            }
+            if (result.wallet) updateWallet(result.wallet);
 
-            renderAvailablePackages(
-                Array.isArray(result.packages) ? result.packages : []
-            );
-
-            renderMyPackages(
-                Array.isArray(result.purchases) ? result.purchases : []
-            );
-
+            renderAvailablePackages(currentPackages, currentPurchases);
+            renderMyPackages(currentPurchases);
             primeMessage("");
 
         } catch (error) {
@@ -1105,30 +1199,46 @@ document.getElementById("shareReferralBtn").onclick = async () => {
             }
 
             if (mine) mine.innerHTML = "";
-
             primeMessage(error.message, true);
         }
     }
 
-    // Purchase package
     async function buyPrimePackage(packageId, button) {
-
         if (!isAuthenticated || !tg?.initData) {
-            primeMessage(
-                "Telegram Login সম্পন্ন হয়নি। Mini App আবার খুলুন।",
-                true
-            );
+            primeMessage("Telegram Login সম্পন্ন হয়নি। Mini App আবার খুলুন।", true);
             return;
         }
 
-        if (!confirm(
-            "এই Prime Package কিনতে Wallet থেকে টাকা কাটা হবে। নিশ্চিত?"
-        )) {
+        const item = currentPackages.find(
+            pkg => String(pkg.id) === String(packageId)
+        );
+
+        if (!item) {
+            primeMessage("Package পাওয়া যায়নি। আবার লোড করুন।", true);
             return;
         }
 
-        button.disabled = true;
-        button.textContent = "Processing...";
+        const alreadyPurchased = currentPurchases.some(
+            purchase => String(purchase.package_id) === String(packageId)
+        );
+
+        if (alreadyPurchased) {
+            primeMessage("তুমি এই প্যাকেজটি আগেই কিনেছো।", true);
+            await loadPrimeData();
+            return;
+        }
+
+        openPrimeModal(item);
+    }
+
+    async function confirmPrimePurchase() {
+        if (!selectedPackage) return;
+
+        const packageId = selectedPackage.id;
+        const confirmButton = document.getElementById("primeConfirmBuy");
+
+        confirmButton.disabled = true;
+        confirmButton.textContent = "Processing...";
 
         try {
             const result = await primeRequest(
@@ -1136,40 +1246,36 @@ document.getElementById("shareReferralBtn").onclick = async () => {
                 { package_id: packageId }
             );
 
-            if (result.wallet) {
-                updateWallet(result.wallet);
-            }
+            closePrimeModal();
+
+            if (result.wallet) updateWallet(result.wallet);
 
             primeMessage(
                 result.message || "Prime Package সফলভাবে Active হয়েছে।"
             );
 
-            if (tg.HapticFeedback) {
+            if (tg?.HapticFeedback) {
                 tg.HapticFeedback.notificationOccurred("success");
             }
 
             await loadPrimeData();
 
         } catch (error) {
+            closePrimeModal();
             primeMessage(error.message, true);
-
-            button.disabled = false;
-            button.textContent = "Buy Package";
 
             if (tg?.HapticFeedback) {
                 tg.HapticFeedback.notificationOccurred("error");
             }
+        } finally {
+            confirmButton.disabled = false;
+            confirmButton.textContent = "Confirm Purchase";
         }
     }
 
-    // Daily Claim
     async function claimPrimeReward(purchaseId, button) {
-
         if (!isAuthenticated || !tg?.initData) {
-            primeMessage(
-                "Telegram Login সম্পন্ন হয়নি। Mini App আবার খুলুন।",
-                true
-            );
+            primeMessage("Telegram Login সম্পন্ন হয়নি। Mini App আবার খুলুন।", true);
             return;
         }
 
@@ -1182,15 +1288,13 @@ document.getElementById("shareReferralBtn").onclick = async () => {
                 { user_package_id: purchaseId }
             );
 
-            if (result.wallet) {
-                updateWallet(result.wallet);
-            }
+            if (result.wallet) updateWallet(result.wallet);
 
             primeMessage(
                 result.message || "আজকের Daily Reward Wallet-এ যোগ হয়েছে।"
             );
 
-            if (tg.HapticFeedback) {
+            if (tg?.HapticFeedback) {
                 tg.HapticFeedback.notificationOccurred("success");
             }
 
@@ -1208,46 +1312,45 @@ document.getElementById("shareReferralBtn").onclick = async () => {
         }
     }
 
-    // Buy button events
     document.getElementById("primeAvailablePackages")
         .addEventListener("click", event => {
-
             const button = event.target.closest("[data-prime-buy]");
-
-            if (button) {
-                buyPrimePackage(
-                    button.dataset.primeBuy,
-                    button
-                );
+            if (button && button.dataset.primeBuy) {
+                buyPrimePackage(button.dataset.primeBuy, button);
             }
         });
 
-    // Claim button events
     document.getElementById("primeMyPackages")
         .addEventListener("click", event => {
-
             const button = event.target.closest("[data-prime-claim]");
-
             if (button) {
-                claimPrimeReward(
-                    button.dataset.primeClaim,
-                    button
-                );
+                claimPrimeReward(button.dataset.primeClaim, button);
             }
         });
 
-    // Prime menu
+    document.getElementById("primeConfirmBuy").onclick =
+        confirmPrimePurchase;
+
+    document.getElementById("primeCancelBuy").onclick =
+        closePrimeModal;
+
+    document.getElementById("primeConfirmOverlay").addEventListener(
+        "click",
+        event => {
+            if (event.target.id === "primeConfirmOverlay") {
+                closePrimeModal();
+            }
+        }
+    );
+
     document.getElementById("primeJobBtn").onclick = () => {
         showPage("primeJobPage");
         loadPrimeData();
     };
 
-    // Back button
     document.getElementById("primeBackBtn").onclick = showDashboard;
 
-    // Make loader available to page navigation
     window.loadPrimeData = loadPrimeData;
-
 })();
 
 // ================= DEMO TASK BUTTONS =================
